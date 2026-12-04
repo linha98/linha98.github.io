@@ -6,7 +6,7 @@
     <title>成员生日查询</title>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <script>
-// 成员生日数据 - 共 1070 条
+// 成员生日数据 - 共 1082 条
 const membersData = [
   {
     "name": "陈观慧",
@@ -8567,6 +8567,102 @@ const membersData = [
     "debut": "2026-10-31",
     "joinYear": 19,
     "joinDays": 329
+  },
+  {
+    "name": "刘予非",
+    "birthday": "01-13",
+    "period": "TSH48九期生",
+    "debut": "2026-12-03",
+    "joinYear": null,
+    "joinDays": null
+  },
+  {
+    "name": "唐乐乐",
+    "birthday": "01-24",
+    "period": "TSH48九期生",
+    "debut": "2026-12-03",
+    "joinYear": null,
+    "joinDays": null
+  },
+  {
+    "name": "于绮",
+    "birthday": "03-26",
+    "period": "TSH48九期生",
+    "debut": "2026-12-03",
+    "joinYear": null,
+    "joinDays": null
+  },
+  {
+    "name": "王绵绵",
+    "birthday": "04-17",
+    "period": "TSH48九期生",
+    "debut": "2026-12-03",
+    "joinYear": null,
+    "joinDays": null
+  },
+  {
+    "name": "罗浠雯",
+    "birthday": "05-01",
+    "period": "TSH48九期生",
+    "debut": "2026-12-03",
+    "joinYear": null,
+    "joinDays": null
+  },
+  {
+    "name": "杨梓芊",
+    "birthday": "05-15",
+    "period": "TSH48九期生",
+    "debut": "2026-12-03",
+    "joinYear": null,
+    "joinDays": null
+  },
+  {
+    "name": "李知微",
+    "birthday": "07-19",
+    "period": "TSH48九期生",
+    "debut": "2026-12-03",
+    "joinYear": null,
+    "joinDays": null
+  },
+  {
+    "name": "郭晶晶",
+    "birthday": "08-16",
+    "period": "TSH48九期生",
+    "debut": "2026-12-03",
+    "joinYear": null,
+    "joinDays": null
+  },
+  {
+    "name": "袁雯清",
+    "birthday": "10-03",
+    "period": "TSH48九期生",
+    "debut": "2026-12-03",
+    "joinYear": null,
+    "joinDays": null
+  },
+  {
+    "name": "李思思",
+    "birthday": "10-16",
+    "period": "TSH48九期生",
+    "debut": "2026-12-03",
+    "joinYear": null,
+    "joinDays": null
+  },
+  {
+    "name": "李玉嘉",
+    "birthday": "11-09",
+    "period": "TSH48九期生",
+    "debut": "2026-12-03",
+    "joinYear": null,
+    "joinDays": null
+  },
+  {
+    "name": "徐懿",
+    "birthday": "12-17",
+    "period": "TSH48九期生",
+    "debut": "2026-12-03",
+    "joinYear": null,
+    "joinDays": null
   }
 ];
     </script>
@@ -8973,7 +9069,7 @@ const membersData = [
     <div class="container">
         <div class="header">
             <h1>🎂 成员生日查询</h1>
-            <p>数据截止 2026-11-01</p>
+            <p>数据截止 2026-12-04</p>
         </div>
 
         <div class="controls" id="controls">
@@ -9056,13 +9152,20 @@ const membersData = [
                 
                 validMembersData.forEach(member => {
                     if (member.birthday && typeof member.birthday === 'string') {
-                        member.birthday = new Date(member.birthday);
+                        member.hasBirthYear = member.birthday.length !== 5;
+                        if (member.hasBirthYear) {
+                            member.birthday = new Date(member.birthday);
+                        } else {
+                            const [month, day] = member.birthday.split('-').map(Number);
+                            // 用闰年承载月日，仅用于生日倒计时。
+                            member.birthday = new Date(2000, month - 1, day);
+                        }
                     }
                     if (member.debut && typeof member.debut === 'string') {
                         member.joinDate = new Date(member.debut);
                     }
                     // 计算出道年龄（debut - birthday），存为总天数便于排序
-                    if (member.joinDate && member.birthday) {
+                    if (member.joinDate && member.hasBirthYear) {
                         const diffTime = member.joinDate.getTime() - member.birthday.getTime();
                         member.debutAgeDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
                     } else {
@@ -9226,11 +9329,11 @@ const membersData = [
             } else if (currentSort === 'age-asc') {
                 filteredMembers = filteredMembers
                     .filter(member => member.daysUntil <= days)
-                    .sort((a, b) => b.birthday - a.birthday);
+                    .sort((a, b) => b.hasBirthYear - a.hasBirthYear || (a.hasBirthYear ? b.birthday - a.birthday : a.daysUntil - b.daysUntil));
             } else if (currentSort === 'age-desc') {
                 filteredMembers = filteredMembers
                     .filter(member => member.daysUntil <= days)
-                    .sort((a, b) => a.birthday - b.birthday);
+                    .sort((a, b) => b.hasBirthYear - a.hasBirthYear || (a.hasBirthYear ? a.birthday - b.birthday : a.daysUntil - b.daysUntil));
             } else if (currentSort === 'debut-asc') {
                 filteredMembers = filteredMembers
                     .filter(member => member.daysUntil <= days)
@@ -9268,7 +9371,7 @@ const membersData = [
                 const isToday = member.daysUntil === 0;
                 const isSoon = member.daysUntil <= 3 && member.daysUntil > 0;
                 const tenureStr = member.joinDate ? formatTenure(member.joinDate) : '';
-                const age = getAge(member.birthday);
+                const ageLabel = member.hasBirthYear ? getAge(member.birthday) + '岁' : '';
                 
                 let displayPeriod = member.period || '';
                 if (displayPeriod) {
@@ -9282,7 +9385,7 @@ const membersData = [
                                 ${member.name.charAt(0)}
                             </div>
                             <div class="member-details">
-                                <h3>${member.name} <span style="font-size: 14px; color: #6c757d; font-weight: normal;">${age}岁</span></h3>
+                                <h3>${member.name} <span style="font-size: 14px; color: #6c757d; font-weight: normal;">${ageLabel}</span></h3>
                                 <div class="info-row">
                                     ${displayPeriod ? `<span class="info-tag">${displayPeriod}</span>` : ''}
                                 </div>
@@ -9296,7 +9399,7 @@ const membersData = [
                                 ${String(member.birthday.getMonth() + 1).padStart(2, '0')}月
                                 ${String(member.birthday.getDate()).padStart(2, '0')}日
                             </div>
-                            <div class="birthday-year">${member.birthday.getFullYear()}年</div>
+                            <div class="birthday-year">${member.hasBirthYear ? member.birthday.getFullYear() + '年' : ''}</div>
                             <div class="birthday-days ${isSoon ? 'soon' : ''}">
                                 ${isToday ? '今天过生日！' : `还有 ${member.daysUntil} 天`}
                             </div>
